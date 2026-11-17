@@ -10,6 +10,7 @@ import { useSemesterEntries } from '@/features/entries/repository';
 import { NoSemester } from '@/features/semesters/NoSemester';
 import { useActiveSemester } from '@/features/semesters/repository';
 import { useSubjects } from '@/features/subjects/repository';
+import { formatAverage, formatGrade } from '@/lib/grades';
 import { Radius, Spacing, useTheme, type ThemeColors } from '@/theme';
 import { MODULE_LABELS, type ModuleStatus } from '@/types/domain';
 
@@ -33,6 +34,12 @@ export default function SubjectsTab() {
     return counts;
   }, [entries]);
 
+  const finalGrades = useMemo(
+    () => (subjects ?? []).flatMap((s) => s.modules.flatMap((m) => (m.finalGrade == null ? [] : [m.finalGrade]))),
+    [subjects],
+  );
+  const semesterAverage = finalGrades.length > 0 ? finalGrades.reduce((a, b) => a + b, 0) / finalGrades.length : null;
+
   if (!semester) return <NoSemester />;
   if (subjects === undefined) return null;
 
@@ -42,6 +49,19 @@ export default function SubjectsTab() {
         <NoSubjects />
       ) : (
         <ScrollView contentContainerStyle={styles.content}>
+          {semesterAverage != null ? (
+            <Card style={styles.average}>
+              <AppText variant="label" color="textSecondary">
+                Średnia semestru
+              </AppText>
+              <AppText variant="title" color="primary">
+                {formatAverage(semesterAverage)}
+              </AppText>
+              <AppText variant="caption" color="textSecondary">
+                z ocen końcowych modułów ({finalGrades.length})
+              </AppText>
+            </Card>
+          ) : null}
           {subjects.map((s) => {
             const open = openCounts.get(s.id) ?? 0;
             return (
@@ -55,11 +75,10 @@ export default function SubjectsTab() {
                       </AppText>
                       <View style={styles.modules}>
                         {s.modules.map((m) => (
-                          <View
-                            key={m.id}
-                            style={[styles.module, { backgroundColor: theme.cardElevated }]}>
+                          <View key={m.id} style={[styles.module, { backgroundColor: theme.cardElevated }]}>
                             <AppText variant="caption" color={STATUS_COLOR[m.status]}>
                               {MODULE_LABELS[m.kind]}
+                              {m.finalGrade != null ? ` ${formatGrade(m.finalGrade)}` : ''}
                               {STATUS_MARK[m.status]}
                             </AppText>
                           </View>
@@ -85,6 +104,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { padding: Spacing.lg, gap: Spacing.sm, paddingBottom: 100 },
   card: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
+  average: { alignItems: 'center', gap: 2, marginBottom: Spacing.sm },
   pressed: { opacity: 0.8 },
   dot: { width: 14, height: 14, borderRadius: Radius.pill },
   modules: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.xs, marginTop: Spacing.xs },

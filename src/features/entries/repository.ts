@@ -23,6 +23,8 @@ export type EntryInput = {
   note: string;
   done: boolean;
   reminders: ReminderKey[];
+  grade: number | null;
+  weight: number;
 };
 
 const TABLES = ['entries', 'subjects', 'subject_modules'];

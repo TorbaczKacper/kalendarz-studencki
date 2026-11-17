@@ -15,10 +15,15 @@ import { MODULE_LABELS } from '@/types/domain';
 
 function confirm(title: string, message: string, action: string): Promise<boolean> {
   return new Promise((resolve) =>
-    Alert.alert(title, message, [
-      { text: 'Anuluj', style: 'cancel', onPress: () => resolve(false) },
-      { text: action, style: 'destructive', onPress: () => resolve(true) },
-    ], { cancelable: true, onDismiss: () => resolve(false) }),
+    Alert.alert(
+      title,
+      message,
+      [
+        { text: 'Anuluj', style: 'cancel', onPress: () => resolve(false) },
+        { text: action, style: 'destructive', onPress: () => resolve(true) },
+      ],
+      { cancelable: true, onDismiss: () => resolve(false) },
+    ),
   );
 }
 
@@ -46,7 +51,11 @@ export default function EditSubjectScreen() {
   };
 
   const remove = async () => {
-    const ok = await confirm('Usunąć przedmiot?', `„${subject.name}” zostanie usunięty razem ze wszystkimi wpisami.`, 'Usuń');
+    const ok = await confirm(
+      'Usunąć przedmiot?',
+      `„${subject.name}” zostanie usunięty razem ze wszystkimi wpisami.`,
+      'Usuń',
+    );
     if (!ok) return;
     await deleteSubject(id);
     router.dismissTo('/subjects');

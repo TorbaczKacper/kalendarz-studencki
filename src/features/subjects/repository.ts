@@ -22,11 +22,7 @@ function sortModules(list: SubjectModule[]): SubjectModule[] {
 }
 
 async function loadSubjects(semesterId: string): Promise<SubjectWithModules[]> {
-  const rows = await db
-    .select()
-    .from(subjects)
-    .where(eq(subjects.semesterId, semesterId))
-    .orderBy(asc(subjects.name));
+  const rows = await db.select().from(subjects).where(eq(subjects.semesterId, semesterId)).orderBy(asc(subjects.name));
   if (rows.length === 0) return [];
   const mods = await db
     .select()
@@ -111,6 +107,10 @@ export async function countEntriesInModules(subjectId: string, kinds: ModuleKind
 
 export async function deleteSubject(id: string): Promise<void> {
   await db.delete(subjects).where(eq(subjects.id, id));
+}
+
+export async function setModuleFinalGrade(moduleId: string, finalGrade: number | null): Promise<void> {
+  await db.update(subjectModules).set({ finalGrade }).where(eq(subjectModules.id, moduleId));
 }
 
 export async function setModuleStatus(moduleId: string, status: ModuleStatus): Promise<void> {

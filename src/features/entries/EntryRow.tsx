@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { formatRelativeDay, formatShortDay } from '@/lib/day';
+import { formatGrade } from '@/lib/grades';
 import { Radius, Spacing, useTheme } from '@/theme';
 
 import { entrySubtitle, entryTitle, PRIORITY_COLOR } from './labels';
@@ -54,6 +55,13 @@ export function EntryRow({ entry, today, showSubject = true }: Props) {
           {entrySubtitle(entry, showSubject)}
         </AppText>
       </View>
+      {entry.grade != null ? (
+        <View style={[styles.grade, { backgroundColor: theme.cardElevated }]}>
+          <AppText variant="bodyBold" color={entry.grade >= 3 ? 'text' : 'danger'}>
+            {formatGrade(entry.grade)}
+          </AppText>
+        </View>
+      ) : null}
       <View style={styles.right}>
         <AppText variant="caption" color={overdue ? 'danger' : 'textSecondary'}>
           {formatShortDay(entry.date)}
@@ -88,5 +96,12 @@ const styles = StyleSheet.create({
   body: { flex: 1, gap: 2 },
   doneText: { textDecorationLine: 'line-through' },
   right: { alignItems: 'flex-end', gap: 2 },
+  grade: {
+    borderRadius: Radius.sm,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 2,
+    minWidth: 36,
+    alignItems: 'center',
+  },
   meta: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
 });

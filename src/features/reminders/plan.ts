@@ -1,7 +1,14 @@
 // Wyliczanie momentów przypomnień (czysta logika, bez API powiadomień – łatwa do testowania).
 
 import { daysBetween, formatShortDay, fromDayKey, toDayKey } from '@/lib/day';
-import { ENTRY_TYPE_LABELS, MODULE_LABELS, REMINDER_KEYS, type EntryType, type ModuleKind, type ReminderKey } from '@/types/domain';
+import {
+  ENTRY_TYPE_LABELS,
+  MODULE_LABELS,
+  REMINDER_KEYS,
+  type EntryType,
+  type ModuleKind,
+  type ReminderKey,
+} from '@/types/domain';
 
 export type ReminderSource = {
   id: string;
@@ -39,7 +46,12 @@ function minusDays(day: string, n: number): string {
 const HOUR = 3_600_000;
 
 /** Moment przypomnienia albo null, gdy nie ma sensu (np. „godzinę przed” bez godziny). */
-export function reminderTime(key: ReminderKey, date: string, time: string | null, reminderClock: string): number | null {
+export function reminderTime(
+  key: ReminderKey,
+  date: string,
+  time: string | null,
+  reminderClock: string,
+): number | null {
   switch (key) {
     case 'd7':
       return at(minusDays(date, 7), reminderClock);

@@ -27,8 +27,12 @@ export function ReminderSettings() {
   const [scheduled, setScheduled] = useState<number | null>(null);
 
   const refresh = useCallback(() => {
-    getReminderPermission().then(setPermission).catch(() => setPermission(null));
-    countScheduled().then(setScheduled).catch(() => setScheduled(null));
+    getReminderPermission()
+      .then(setPermission)
+      .catch(() => setPermission(null));
+    countScheduled()
+      .then(setScheduled)
+      .catch(() => setScheduled(null));
   }, []);
 
   useFocusEffect(
@@ -44,14 +48,10 @@ export function ReminderSettings() {
     const granted = await requestReminderPermission();
     if (granted) requestResync();
     else
-      Alert.alert(
-        'Powiadomienia zablokowane',
-        'Włącz powiadomienia dla aplikacji w ustawieniach telefonu.',
-        [
-          { text: 'Anuluj', style: 'cancel' },
-          { text: 'Otwórz ustawienia', onPress: () => Linking.openSettings() },
-        ],
-      );
+      Alert.alert('Powiadomienia zablokowane', 'Włącz powiadomienia dla aplikacji w ustawieniach telefonu.', [
+        { text: 'Anuluj', style: 'cancel' },
+        { text: 'Otwórz ustawienia', onPress: () => Linking.openSettings() },
+      ]);
     refresh();
     setTimeout(refresh, 1500);
   };

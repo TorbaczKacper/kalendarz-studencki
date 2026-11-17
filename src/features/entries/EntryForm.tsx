@@ -11,6 +11,7 @@ import { SelectField } from '@/components/ui/SelectField';
 import { TextField } from '@/components/ui/TextField';
 import type { SubjectWithModules } from '@/features/subjects/repository';
 import { formatLongDay, formatRelativeDay } from '@/lib/day';
+import { formatGrade, GRADES, parseWeight } from '@/lib/grades';
 import { Radius, Spacing, useTheme } from '@/theme';
 import {
   DEFAULT_REMINDERS,
@@ -55,6 +56,8 @@ export function EntryForm({ initial, subjects, submitLabel, isNew, onSubmit, foo
   const [form, setForm] = useState<EntryInput>(initial);
   const [priorityTouched, setPriorityTouched] = useState(!isNew);
   const [remindersTouched, setRemindersTouched] = useState(!isNew);
+  const [weightText, setWeightText] = useState(formatGrade(initial.weight));
+  const weight = parseWeight(weightText);
   const [saving, setSaving] = useState(false);
 
   const subject = subjects.find((s) => s.id === form.subjectId);
@@ -91,13 +94,16 @@ export function EntryForm({ initial, subjects, submitLabel, isNew, onSubmit, foo
     });
   };
 
-  const valid = subject != null && (form.moduleId != null || !entryTypeNeedsModule(form.type));
+  const valid =
+    subject != null &&
+    (form.moduleId != null || !entryTypeNeedsModule(form.type)) &&
+    (form.grade == null || weight != null);
 
   const submit = async () => {
     if (!valid) return;
     setSaving(true);
     try {
-      await onSubmit({ ...form, title: form.title.trim(), note: form.note.trim() });
+      await onSubmit({ ...form, title: form.title.trim(), note: form.note.trim(), weight: weight ?? 1 });
     } finally {
       setSaving(false);
     }
@@ -215,6 +221,30 @@ export function EntryForm({ initial, subjects, submitLabel, isNew, onSubmit, foo
         </AppText>
       </View>
 
+      <View style={styles.group}>
+        <AppText variant="bodyBold">Ocena</AppText>
+        <View style={styles.chips}>
+          <Chip label="Brak" selected={form.grade == null} onPress={() => set({ grade: null })} />
+          {GRADES.map((g) => (
+            <Chip key={g} label={formatGrade(g)} selected={form.grade === g} onPress={() => set({ grade: g })} />
+          ))}
+        </View>
+        {form.grade != null ? (
+          <View style={[styles.row, styles.weightRow]}>
+            <AppText style={styles.flex}>Waga oceny (do średniej)</AppText>
+            <TextField
+              value={weightText}
+              onChangeText={setWeightText}
+              keyboardType="decimal-pad"
+              maxLength={5}
+              selectTextOnFocus
+              style={styles.weightInput}
+              error={weight == null ? 'Np. 1, 2 lub 0,5' : null}
+            />
+          </View>
+        ) : null}
+      </View>
+
       <TextField
         label="Notatka"
         value={form.note}
@@ -309,5 +339,7 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
   },
   note: { minHeight: 110 },
+  weightRow: { marginTop: Spacing.xs },
+  weightInput: { width: 80, textAlign: 'center' },
   doneRow: { paddingVertical: Spacing.xs },
 });

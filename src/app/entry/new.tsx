@@ -46,6 +46,8 @@ export default function NewEntryScreen() {
         note: '',
         done: false,
         reminders: DEFAULT_REMINDERS[type],
+        grade: null,
+        weight: 1,
       }}
       onSubmit={async (input) => {
         await createEntry(input);

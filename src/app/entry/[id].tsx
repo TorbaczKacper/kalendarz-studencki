@@ -54,6 +54,8 @@ export default function EditEntryScreen() {
         note: entry.note,
         done: entry.done,
         reminders: entry.reminders,
+        grade: entry.grade,
+        weight: entry.weight,
       }}
       onSubmit={async (input) => {
         await updateEntry(id, input);

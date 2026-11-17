@@ -29,7 +29,10 @@ export function MonthCalendar({ month, selected, today, byDay, onMonthChange, on
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Pressable accessibilityLabel="Poprzedni miesiąc" hitSlop={10} onPress={() => onMonthChange(addMonths(month, -1))}>
+        <Pressable
+          accessibilityLabel="Poprzedni miesiąc"
+          hitSlop={10}
+          onPress={() => onMonthChange(addMonths(month, -1))}>
           <Ionicons name="chevron-back" size={24} color={theme.text} />
         </Pressable>
         <AppText variant="heading" style={styles.title}>
@@ -49,7 +52,10 @@ export function MonthCalendar({ month, selected, today, byDay, onMonthChange, on
             </AppText>
           </Pressable>
         )}
-        <Pressable accessibilityLabel="Następny miesiąc" hitSlop={10} onPress={() => onMonthChange(addMonths(month, 1))}>
+        <Pressable
+          accessibilityLabel="Następny miesiąc"
+          hitSlop={10}
+          onPress={() => onMonthChange(addMonths(month, 1))}>
           <Ionicons name="chevron-forward" size={24} color={theme.text} />
         </Pressable>
       </View>
