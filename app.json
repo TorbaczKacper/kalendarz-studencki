@@ -60,7 +60,11 @@
         "asyncRoutes": {
           "web": true
         }
+      },
+      "eas": {
+        "projectId": "29b0dee2-919b-4b9c-9283-9475f0387b3d"
       }
-    }
+    },
+    "owner": "kacperpod"
   }
 }
