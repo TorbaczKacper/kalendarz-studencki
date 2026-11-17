@@ -25,6 +25,14 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="calendar"
+        options={{
+          title: 'Kalendarz',
+          headerTitle: () => <SemesterSwitcher fallback="Kalendarz" />,
+          tabBarIcon: (p) => <TabIcon name="calendar" {...p} />,
+        }}
+      />
+      <Tabs.Screen
         name="subjects"
         options={{
           title: 'Przedmioty',

@@ -1,7 +1,16 @@
 import type { EntryWithSubject } from '@/features/entries/repository';
 import { compareEntries } from '@/features/entries/repository';
 import { groupUpcoming } from '@/features/entries/sections';
-import { addDays, daysBetween, endOfWeek, formatRelativeDay, formatShortDay } from '@/lib/day';
+import {
+  addDays,
+  addMonths,
+  daysBetween,
+  endOfWeek,
+  formatMonthYear,
+  formatRelativeDay,
+  formatShortDay,
+  monthGrid,
+} from '@/lib/day';
 
 jest.mock('@/db/client', () => ({ db: {} }));
 jest.mock('expo-sqlite', () => ({ addDatabaseChangeListener: jest.fn() }));
@@ -80,5 +89,24 @@ describe('compareEntries', () => {
     const c = entry({ date: '2026-11-18', priority: 'high', time: '12:00' });
     const d = entry({ date: '2026-11-17', priority: 'low' });
     expect([a, b, c, d].sort(compareEntries)).toEqual([d, c, b, a]);
+  });
+});
+
+describe('monthGrid', () => {
+  test('listopad 2026: od pon 26 paź do nd 6 gru, pełne tygodnie', () => {
+    const grid = monthGrid('2026-11-01');
+    expect(grid.length % 7).toBe(0);
+    expect(grid[0]).toBe('2026-10-26');
+    expect(grid.at(-1)).toBe('2026-12-06');
+  });
+  test('luty 2027 zaczyna się w poniedziałek', () => {
+    const grid = monthGrid('2027-02-01');
+    expect(grid[0]).toBe('2027-02-01');
+    expect(grid.length).toBe(28);
+  });
+  test('addMonths przez rok', () => {
+    expect(addMonths('2026-12-01', 1)).toBe('2027-01-01');
+    expect(addMonths('2026-01-01', -1)).toBe('2025-12-01');
+    expect(formatMonthYear('2026-11-01')).toBe('Listopad 2026');
   });
 });

@@ -64,3 +64,37 @@ export function formatRelativeDay(key: string, today = todayKey()): string {
 export function toTimeString(d: Date): string {
   return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
+
+const MONTHS = ['styczeń', 'luty', 'marzec', 'kwiecień', 'maj', 'czerwiec', 'lipiec', 'sierpień', 'wrzesień', 'październik', 'listopad', 'grudzień'];
+export const WEEKDAYS_SHORT_MON_FIRST = ['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'So', 'Nd'];
+
+/** Pierwszy dzień miesiąca, w którym leży `key`. */
+export function startOfMonth(key: string): string {
+  return `${key.slice(0, 7)}-01`;
+}
+
+/** Pierwszy dzień miesiąca przesuniętego o `delta` miesięcy. */
+export function addMonths(monthKey: string, delta: number): string {
+  const d = fromDayKey(monthKey);
+  return toDayKey(new Date(d.getFullYear(), d.getMonth() + delta, 1));
+}
+
+/** "Listopad 2026" */
+export function formatMonthYear(key: string): string {
+  const d = fromDayKey(key);
+  const name = MONTHS[d.getMonth()];
+  return `${name.charAt(0).toUpperCase()}${name.slice(1)} ${d.getFullYear()}`;
+}
+
+/**
+ * Dni widoczne w siatce miesiąca: pełne tygodnie od poniedziałku do niedzieli,
+ * łącznie z końcówką poprzedniego i początkiem następnego miesiąca.
+ */
+export function monthGrid(monthKey: string): string[] {
+  const first = fromDayKey(monthKey);
+  const lead = (first.getDay() + 6) % 7; // pon = 0
+  const daysInMonth = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+  const total = Math.ceil((lead + daysInMonth) / 7) * 7;
+  const start = addDays(monthKey, -lead);
+  return Array.from({ length: total }, (_, i) => addDays(start, i));
+}
