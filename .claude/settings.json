@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx tsc --noEmit)",
+      "Bash(npx eslint .)",
+      "Bash(npx jest)",
+      "Bash(npx expo lint)",
+      "Bash(npx expo-doctor)"
+    ]
+  }
+}

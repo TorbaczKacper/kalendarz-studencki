@@ -1,0 +1,41 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { Tabs } from 'expo-router/js-tabs';
+import type { ComponentProps } from 'react';
+import type { ColorValue } from 'react-native';
+
+import { SemesterSwitcher } from '@/features/semesters/SemesterSwitcher';
+
+type IconName = ComponentProps<typeof Ionicons>['name'];
+type TabIconProps = { name: IconName; color: ColorValue | null; size: number };
+
+function TabIcon({ name, color, size }: TabIconProps) {
+  // Pasek zakładek zawsze przekazuje kolor jako string (tabBarActiveTintColor itp.).
+  return <Ionicons name={name} color={color as string} size={size} />;
+}
+
+export default function TabsLayout() {
+  return (
+    <Tabs screenOptions={{ headerTitleAlign: 'left' }}>
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: 'Nadchodzące',
+          headerTitle: () => <SemesterSwitcher fallback="Nadchodzące" />,
+          tabBarIcon: (p) => <TabIcon name="today" {...p} />,
+        }}
+      />
+      <Tabs.Screen
+        name="subjects"
+        options={{
+          title: 'Przedmioty',
+          headerTitle: () => <SemesterSwitcher fallback="Przedmioty" />,
+          tabBarIcon: (p) => <TabIcon name="book" {...p} />,
+        }}
+      />
+      <Tabs.Screen
+        name="settings"
+        options={{ title: 'Ustawienia', tabBarIcon: (p) => <TabIcon name="settings" {...p} /> }}
+      />
+    </Tabs>
+  );
+}
