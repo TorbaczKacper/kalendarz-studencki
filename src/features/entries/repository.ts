@@ -4,7 +4,7 @@ import { db } from '@/db/client';
 import { entries, subjectModules, subjects, type Entry } from '@/db/schema';
 import { useLive } from '@/db/useLive';
 import { newId } from '@/lib/id';
-import { PRIORITY_ORDER, type EntryType, type ModuleKind, type Priority } from '@/types/domain';
+import { PRIORITY_ORDER, type EntryType, type ModuleKind, type Priority, type ReminderKey } from '@/types/domain';
 
 export type EntryWithSubject = Entry & {
   subjectName: string;
@@ -22,6 +22,7 @@ export type EntryInput = {
   priority: Priority;
   note: string;
   done: boolean;
+  reminders: ReminderKey[];
 };
 
 const TABLES = ['entries', 'subjects', 'subject_modules'];

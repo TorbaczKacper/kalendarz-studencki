@@ -13,6 +13,7 @@ import type { SubjectWithModules } from '@/features/subjects/repository';
 import { formatLongDay, formatRelativeDay } from '@/lib/day';
 import { Radius, Spacing, useTheme } from '@/theme';
 import {
+  DEFAULT_REMINDERS,
   defaultPriority,
   ENTRY_TYPE_LABELS,
   ENTRY_TYPES,
@@ -20,7 +21,11 @@ import {
   MODULE_LABELS,
   PRIORITIES,
   PRIORITY_LABELS,
+  REMINDER_KEYS,
+  REMINDER_LABELS,
+  reminderNeedsTime,
   type EntryType,
+  type ReminderKey,
 } from '@/types/domain';
 
 import { PRIORITY_COLOR } from './labels';
@@ -49,6 +54,7 @@ export function EntryForm({ initial, subjects, submitLabel, isNew, onSubmit, foo
   const insets = useSafeAreaInsets();
   const [form, setForm] = useState<EntryInput>(initial);
   const [priorityTouched, setPriorityTouched] = useState(!isNew);
+  const [remindersTouched, setRemindersTouched] = useState(!isNew);
   const [saving, setSaving] = useState(false);
 
   const subject = subjects.find((s) => s.id === form.subjectId);
@@ -57,6 +63,7 @@ export function EntryForm({ initial, subjects, submitLabel, isNew, onSubmit, foo
   const changeType = (type: EntryType) => {
     const patch: Partial<EntryInput> = { type };
     if (!priorityTouched) patch.priority = defaultPriority(type);
+    if (!remindersTouched) patch.reminders = DEFAULT_REMINDERS[type];
     // Egzamin, kolokwium itd. muszą mieć moduł – „ogólne” jest tylko dla zadań.
     if (entryTypeNeedsModule(type) && form.moduleId == null) patch.moduleId = defaultModuleId(subject, type);
     set(patch);
@@ -74,6 +81,15 @@ export function EntryForm({ initial, subjects, submitLabel, isNew, onSubmit, foo
     ...(entryTypeNeedsModule(form.type) ? [] : [{ value: GENERAL, label: 'Ogólne (cały przedmiot)' }]),
     ...(subject?.modules.map((m) => ({ value: m.id, label: MODULE_LABELS[m.kind] })) ?? []),
   ];
+
+  const toggleReminder = (key: ReminderKey) => {
+    setRemindersTouched(true);
+    set({
+      reminders: form.reminders.includes(key)
+        ? form.reminders.filter((k) => k !== key)
+        : REMINDER_KEYS.filter((k) => k === key || form.reminders.includes(k)),
+    });
+  };
 
   const valid = subject != null && (form.moduleId != null || !entryTypeNeedsModule(form.type));
 
@@ -178,6 +194,25 @@ export function EntryForm({ initial, subjects, submitLabel, isNew, onSubmit, foo
             );
           })}
         </View>
+      </View>
+
+      <View style={styles.group}>
+        <AppText variant="bodyBold">Przypomnienia</AppText>
+        <View style={styles.chips}>
+          {REMINDER_KEYS.filter((k) => form.time != null || !reminderNeedsTime(k)).map((k) => (
+            <Chip
+              key={k}
+              label={REMINDER_LABELS[k]}
+              selected={form.reminders.includes(k)}
+              onPress={() => toggleReminder(k)}
+            />
+          ))}
+        </View>
+        <AppText variant="caption" color="textSecondary">
+          {form.time
+            ? 'Przypomnienia „dni przed” przychodzą o godzinie ustawionej w Ustawieniach.'
+            : 'Ustaw godzinę, żeby móc przypomnieć 1–2 godz. przed. Pozostałe przychodzą o godzinie z Ustawień.'}
+        </AppText>
       </View>
 
       <TextField

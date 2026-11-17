@@ -1,6 +1,6 @@
 import { index, integer, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
-import type { EntryType, ModuleKind, ModuleStatus, Priority } from '../types/domain';
+import type { EntryType, ModuleKind, ModuleStatus, Priority, ReminderKey } from '../types/domain';
 
 // Konwencje:
 // - id: UUID w postaci tekstu,
@@ -62,6 +62,8 @@ export const entries = sqliteTable(
     grade: real('grade'),
     /** Waga oceny przy liczeniu średniej. */
     weight: real('weight').notNull().default(1),
+    /** Klucze przypomnień (np. ["d1","h1"]) – patrz REMINDER_KEYS. */
+    reminders: text('reminders', { mode: 'json' }).$type<ReminderKey[]>().notNull().default([]),
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
   },

@@ -66,3 +66,31 @@ export const SUBJECT_COLORS = [
   '#D6409F',
   '#8D7B68',
 ] as const;
+
+/**
+ * Przypomnienia wpisu: d7/d3/d1 = tyle dni przed (o godzinie przypomnień z ustawień),
+ * d0 = w dniu terminu, h2/h1 = tyle godzin przed (tylko gdy wpis ma godzinę).
+ */
+export const REMINDER_KEYS = ['d7', 'd3', 'd1', 'd0', 'h2', 'h1'] as const;
+export type ReminderKey = (typeof REMINDER_KEYS)[number];
+
+export const REMINDER_LABELS: Record<ReminderKey, string> = {
+  d7: '7 dni przed',
+  d3: '3 dni przed',
+  d1: 'Dzień przed',
+  d0: 'W dniu terminu',
+  h2: '2 godz. przed',
+  h1: '1 godz. przed',
+};
+
+export function reminderNeedsTime(key: ReminderKey): boolean {
+  return key === 'h1' || key === 'h2';
+}
+
+export const DEFAULT_REMINDERS: Record<EntryType, ReminderKey[]> = {
+  egzamin: ['d7', 'd1', 'd0'],
+  kolokwium: ['d3', 'd1', 'd0'],
+  oddanie: ['d3', 'd1'],
+  zaliczenie: ['d3', 'd1'],
+  zadanie: ['d0'],
+};

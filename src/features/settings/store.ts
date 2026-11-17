@@ -8,11 +8,16 @@ export type Settings = {
   theme: ThemePreference;
   /** Semestr pokazywany w aplikacji (null = jeszcze nie wybrano). */
   activeSemesterId: string | null;
+  remindersEnabled: boolean;
+  /** Godzina przypomnień „X dni przed” i „w dniu terminu” ("GG:MM"). */
+  reminderTime: string;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
   activeSemesterId: null,
+  remindersEnabled: true,
+  reminderTime: '08:00',
 };
 
 type SettingsState = Settings & {

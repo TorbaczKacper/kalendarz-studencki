@@ -1,6 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import * as Notifications from 'expo-notifications';
+import { useRouter } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
-import type { ComponentProps } from 'react';
+import { useEffect, type ComponentProps } from 'react';
 import type { ColorValue } from 'react-native';
 
 import { SemesterSwitcher } from '@/features/semesters/SemesterSwitcher';
@@ -13,7 +15,22 @@ function TabIcon({ name, color, size }: TabIconProps) {
   return <Ionicons name={name} color={color as string} size={size} />;
 }
 
+/** Dotknięcie przypomnienia otwiera jego wpis (także gdy aplikacja była zamknięta). */
+function useOpenEntryFromNotification() {
+  const router = useRouter();
+  const response = Notifications.useLastNotificationResponse();
+  useEffect(() => {
+    if (!response || response.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) return;
+    const entryId = response.notification.request.content.data?.entryId;
+    if (typeof entryId === 'string') {
+      router.push(`/entry/${entryId}`);
+      Notifications.clearLastNotificationResponse();
+    }
+  }, [response, router]);
+}
+
 export default function TabsLayout() {
+  useOpenEntryFromNotification();
   return (
     <Tabs screenOptions={{ headerTitleAlign: 'left' }}>
       <Tabs.Screen

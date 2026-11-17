@@ -16,7 +16,11 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.kacperpod.kalendarzstudencki",
-      "versionCode": 1
+      "versionCode": 1,
+      "permissions": [
+        "android.permission.USE_EXACT_ALARM",
+        "android.permission.SCHEDULE_EXACT_ALARM"
+      ]
     },
     "web": {
       "output": "server",

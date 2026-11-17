@@ -9,6 +9,7 @@ import { Card } from '@/components/ui/Card';
 import { PromptDialog } from '@/components/ui/PromptDialog';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import type { Semester } from '@/db/schema';
+import { ReminderSettings } from '@/features/reminders/ReminderSettings';
 import { createSemester, deleteSemester, renameSemester, useSemesters } from '@/features/semesters/repository';
 import { useSettings } from '@/features/settings/store';
 import { Spacing, useTheme } from '@/theme';
@@ -78,6 +79,11 @@ export default function SettingsTab() {
       <AppText variant="caption" color="textSecondary">
         Dotknij semestru, aby go wybrać. Przedmioty i terminy innych semestrów są ukryte, ale zostają zapisane.
       </AppText>
+
+      <AppText variant="label" color="textSecondary" style={styles.section}>
+        Powiadomienia
+      </AppText>
+      <ReminderSettings />
 
       <AppText variant="label" color="textSecondary" style={styles.section}>
         Wygląd

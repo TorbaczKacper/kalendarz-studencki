@@ -9,6 +9,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { AppText } from '@/components/ui/AppText';
 import { db } from '@/db/client';
 import migrations from '@/db/migrations/migrations';
+import { initReminders } from '@/features/reminders/scheduler';
 import { ensureActiveSemester } from '@/features/semesters/repository';
 import { useSettings } from '@/features/settings/store';
 import { Colors, Spacing, useResolvedScheme } from '@/theme';
@@ -25,7 +26,15 @@ export default function RootLayout() {
     if (!success) return;
     loadSettings()
       .then(ensureActiveSemester)
-      .then(() => setInitialized(true))
+      .then(() => {
+        setInitialized(true);
+        // Błąd przypomnień nie może blokować aplikacji.
+        try {
+          initReminders();
+        } catch (e) {
+          console.warn('[Przypomnienia] start nie powiódł się', e);
+        }
+      })
       .catch((e: unknown) => setInitError(e instanceof Error ? e : new Error(String(e))));
   }, [success, loadSettings]);
 

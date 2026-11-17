@@ -6,7 +6,7 @@ import { createEntry } from '@/features/entries/repository';
 import { useActiveSemester } from '@/features/semesters/repository';
 import { useSubjects } from '@/features/subjects/repository';
 import { todayKey } from '@/lib/day';
-import { defaultPriority, type EntryType, type ModuleKind } from '@/types/domain';
+import { DEFAULT_REMINDERS, defaultPriority, type EntryType, type ModuleKind } from '@/types/domain';
 
 /** Typ podpowiadany przy dodawaniu z karty modułu. */
 const TYPE_FOR_MODULE: Record<ModuleKind, EntryType> = {
@@ -45,6 +45,7 @@ export default function NewEntryScreen() {
         priority: defaultPriority(type),
         note: '',
         done: false,
+        reminders: DEFAULT_REMINDERS[type],
       }}
       onSubmit={async (input) => {
         await createEntry(input);

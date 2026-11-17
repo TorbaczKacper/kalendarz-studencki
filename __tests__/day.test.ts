@@ -29,6 +29,7 @@ const entry = (p: Partial<EntryWithSubject>): EntryWithSubject => ({
   done: false,
   grade: null,
   weight: 1,
+  reminders: [],
   createdAt: 0,
   updatedAt: 0,
   subjectName: 'Analiza',
