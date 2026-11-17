@@ -41,9 +41,9 @@ export function ActionSheet({ visible, title, options, onClose }: Props) {
             </AppText>
           ) : null}
           <ScrollView bounces={false}>
-            {options.map((o) => (
+            {options.map((o, i) => (
               <Pressable
-                key={o.label}
+                key={`${i}-${o.label}`}
                 onPress={() => {
                   onClose();
                   o.onPress();

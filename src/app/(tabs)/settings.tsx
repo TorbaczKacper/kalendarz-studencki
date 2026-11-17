@@ -9,6 +9,7 @@ import { Card } from '@/components/ui/Card';
 import { PromptDialog } from '@/components/ui/PromptDialog';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import type { Semester } from '@/db/schema';
+import { BackupCard } from '@/features/backup/BackupCard';
 import { ReminderSettings } from '@/features/reminders/ReminderSettings';
 import { createSemester, deleteSemester, renameSemester, useSemesters } from '@/features/semesters/repository';
 import { useSettings } from '@/features/settings/store';
@@ -84,6 +85,11 @@ export default function SettingsTab() {
         Powiadomienia
       </AppText>
       <ReminderSettings />
+
+      <AppText variant="label" color="textSecondary" style={styles.section}>
+        Kopia zapasowa
+      </AppText>
+      <BackupCard />
 
       <AppText variant="label" color="textSecondary" style={styles.section}>
         Wygląd

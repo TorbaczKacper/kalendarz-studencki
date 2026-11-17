@@ -61,12 +61,15 @@ export function useSubject(id: string): SubjectWithModules | null | undefined {
   );
 }
 
+// Uwaga: transakcje w sterowniku expo-sqlite są synchroniczne – callback nie może być async
+// (inaczej COMMIT wykona się przed zapytaniami). Stąd .run() / .all() zamiast await.
+
 export async function createSubject(semesterId: string, input: SubjectInput): Promise<string> {
   const id = newId();
-  await db.transaction(async (tx) => {
-    await tx.insert(subjects).values({ id, semesterId, name: input.name, color: input.color, createdAt: Date.now() });
+  db.transaction((tx) => {
+    tx.insert(subjects).values({ id, semesterId, name: input.name, color: input.color, createdAt: Date.now() }).run();
     for (const kind of input.modules) {
-      await tx.insert(subjectModules).values({ id: newId(), subjectId: id, kind });
+      tx.insert(subjectModules).values({ id: newId(), subjectId: id, kind }).run();
     }
   });
   return id;
@@ -74,21 +77,23 @@ export async function createSubject(semesterId: string, input: SubjectInput): Pr
 
 /** Zapisuje zmiany; odznaczone moduły są usuwane razem z ich wpisami. */
 export async function updateSubject(id: string, input: SubjectInput): Promise<void> {
-  await db.transaction(async (tx) => {
-    await tx.update(subjects).set({ name: input.name, color: input.color }).where(eq(subjects.id, id));
-    const current = await tx.select().from(subjectModules).where(eq(subjectModules.subjectId, id));
+  db.transaction((tx) => {
+    tx.update(subjects).set({ name: input.name, color: input.color }).where(eq(subjects.id, id)).run();
+    const current = tx.select().from(subjectModules).where(eq(subjectModules.subjectId, id)).all();
     const removed = current.filter((m) => !input.modules.includes(m.kind));
     if (removed.length > 0) {
-      await tx.delete(subjectModules).where(
-        inArray(
-          subjectModules.id,
-          removed.map((m) => m.id),
-        ),
-      );
+      tx.delete(subjectModules)
+        .where(
+          inArray(
+            subjectModules.id,
+            removed.map((m) => m.id),
+          ),
+        )
+        .run();
     }
     for (const kind of input.modules) {
       if (!current.some((m) => m.kind === kind)) {
-        await tx.insert(subjectModules).values({ id: newId(), subjectId: id, kind });
+        tx.insert(subjectModules).values({ id: newId(), subjectId: id, kind }).run();
       }
     }
   });
